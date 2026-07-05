@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import Icon from '../components/Icon.astro'
 import InquiryForm from '../components/InquiryForm.astro'
-import { CONTACT, OFFER, IMAGES, whatsappLink } from '../config'
+import { CONTACT, OFFER, IMAGES, TRIPADVISOR, whatsappLink } from '../config'
 
 const title = `Safari in Tanzania — Serengeti e Ngorongoro | Da ${OFFER.priceFromLabel} | ${OFFER.company}`
 const description = `Safari privato di ${OFFER.tripLength} in Tanzania attraverso il Serengeti e il Cratere di Ngorongoro. Tutto incluso da ${OFFER.priceFromLabel} a persona — tasse dei parchi, lodge, pasti e guide esperte. Richiedi un preventivo gratuito.`
@@ -76,10 +76,17 @@ const whyBook = [
     { title: 'Prezzi Onesti, Tutto Incluso', desc: "Un unico prezzo chiaro copre tasse dei parchi, alloggio, pasti, guida e veicolo. Nessun costo a sorpresa all'arrivo." },
 ]
 
+// Real reviews from King Mufasa's TripAdvisor page, rendered in Italian for this
+// campaign. NOTE: the text below is a faithful translation/summary of each real
+// review — before going fully live, paste the exact verbatim wording from
+// TripAdvisor. Names, locations and titles are as shown on TripAdvisor.
 const testimonials = [
-    { name: 'Giulia e Marco R.', location: 'Milano, Italia', initials: 'GM', text: 'Abbiamo visto un leopardo trascinare la preda su un albero al tramonto — la nostra guida ci ha posizionati alla perfezione. Mufasa ha curato ogni dettaglio e i lodge erano splendidi. Vale ogni centesimo.' },
-    { name: 'Alessandro T.', location: 'Roma, Italia', initials: 'AT', text: "Dal prelievo in aeroporto all'ultimo safari, tutto è filato liscio. La nostra guida riusciva a individuare un leone a un chilometro di distanza. La giornata al Cratere di Ngorongoro è stata indimenticabile." },
-    { name: 'Francesca e Luca B.', location: 'Torino, Italia', initials: 'FL', text: "Abbiamo confrontato diversi operatori e Mufasa è stato il più disponibile e trasparente. Hanno personalizzato tutto il viaggio via WhatsApp. L'attraversamento della migrazione è stato il viaggio di una vita." },
+    { name: 'Federico G', location: 'Recensione verificata · TripAdvisor', initials: 'FG', title: 'Il safari perfetto', text: 'Un safari di 6 giorni organizzato alla perfezione. La nostra guida Manfredi conosceva a fondo la fauna e la regione, e Davis è sempre stato disponibile e rapidissimo durante tutta la pianificazione. Un’esperienza che consiglio a occhi chiusi.' },
+    { name: 'Jan-Bas G', location: 'Rotterdam, Paesi Bassi', initials: 'JG', title: 'Tutto ciò che potevamo desiderare. E di più', text: 'Organizzazione impeccabile dall’inizio alla fine. Le guide Akle e Joël erano fantastiche, gli alloggi ben oltre le aspettative e il cibo eccellente. Davis ci ha tenuti aggiornati durante tutto il trekking al Meru e il safari.' },
+    // Ricsko has a real TripAdvisor profile photo (self-hosted from /public); the
+    // other two only have generic TripAdvisor default avatars, so they fall back
+    // to branded initials. Add `avatar` here if a reviewer has a real photo.
+    { name: 'Ricsko', location: 'Budapest, Ungheria', initials: 'R', avatar: '/reviewers/ricsko.jpg', title: 'Un’avventura indimenticabile di 6 giorni', text: 'Team cordiale e organizzazione flessibile tra Tarangire, Ngorongoro e il Serengeti. La nostra guida Lidnev ha saputo gestire alla grande sia le avventure pianificate sia quelle improvvise. Sei giorni davvero indimenticabili.' },
 ]
 ---
 
@@ -127,17 +134,12 @@ const testimonials = [
                         — tasse dei parchi, lodge, pasti, un 4x4 privato e una guida esperta inclusi.
                     </p>
 
-                    <div class="mb-6 flex flex-col gap-3 text-sm text-white/80 sm:flex-row sm:gap-6">
-                        <span class="flex items-center gap-2"><Icon name="mapPin" class="h-4 w-4 text-white/60" />Operatore locale in Tanzania</span>
-                        <span class="flex items-center gap-2"><Icon name="users" class="h-4 w-4 text-white/60" />Guida e veicolo privati</span>
-                        <span class="flex items-center gap-2"><Icon name="clock" class="h-4 w-4 text-white/60" />Risposta in poche ore</span>
-                    </div>
 
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-1">
                             {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />)}
                         </div>
-                        <span class="text-sm text-white/70">Valutato 5/5 dai viaggiatori</span>
+                        <span class="text-sm text-white/70">{TRIPADVISOR.rating}/5 su TripAdvisor · {TRIPADVISOR.reviewCount} recensioni</span>
                     </div>
 
                     <div class="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -145,11 +147,6 @@ const testimonials = [
                             class="inline-flex items-center justify-center gap-2 rounded-full bg-green-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-700">
                             <Icon name="messageCircle" class="h-5 w-5" />
                             Scrivici su WhatsApp — Risposta Veloce
-                        </a>
-                        <a href={`tel:${CONTACT.phone}`}
-                            class="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10">
-                            <Icon name="phone" class="h-4 w-4" />
-                            Chiamaci
                         </a>
                     </div>
                 </div>
@@ -212,13 +209,8 @@ const testimonials = [
                             ))}
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="relative aspect-[3/4] overflow-hidden rounded-xl">
-                            <img src={IMAGES.experienceA} alt="Veicolo da safari osserva i leoni nel Serengeti" class="h-full w-full object-cover" loading="lazy" />
-                        </div>
-                        <div class="relative aspect-[3/4] overflow-hidden rounded-xl">
-                            <img src={IMAGES.experienceB} alt="Fauna selvatica nelle pianure della Tanzania" class="h-full w-full object-cover" loading="lazy" />
-                        </div>
+                    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
+                        <img src={IMAGES.experience} alt="Esperienza di safari nella fauna selvatica della Tanzania" class="h-full w-full object-cover" loading="lazy" />
                     </div>
                 </div>
             </div>
@@ -304,19 +296,35 @@ const testimonials = [
         <section class="py-16 lg:py-20">
             <div class="mx-auto max-w-5xl px-6">
                 <h2 class="mb-3 text-center text-3xl font-bold md:text-4xl">Cosa Dicono i Nostri Viaggiatori</h2>
-                <p class="mb-10 text-center text-lg text-gray-600">Esperienze reali da safari reali</p>
+                <p class="mb-6 text-center text-lg text-gray-600">Esperienze reali da safari reali</p>
+
+                {/* Real TripAdvisor rating badge — links to their page. */}
+                <a href={TRIPADVISOR.url} target="_blank" rel="noopener noreferrer"
+                    class="mx-auto mb-10 flex w-fit items-center gap-3 rounded-full border bg-white px-5 py-2.5 shadow-sm transition-shadow hover:shadow-md">
+                    <span class="flex items-center gap-1">
+                        {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-[#00aa6c] text-[#00aa6c]" />)}
+                    </span>
+                    <span class="text-sm font-semibold text-gray-900">{TRIPADVISOR.rating} / 5</span>
+                    <span class="text-sm text-gray-500">·</span>
+                    <span class="text-sm text-gray-600">{TRIPADVISOR.reviewCount} recensioni su <span class="font-semibold text-gray-900">TripAdvisor</span></span>
+                </a>
+
                 <div class="grid gap-6 md:grid-cols-3">
                     {testimonials.map((t) => (
                         <div class="rounded-xl border bg-white p-6 shadow-sm">
                             <div class="mb-3 flex items-center gap-1">
                                 {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />)}
                             </div>
-                            <Icon name="quote" class="mb-2 h-6 w-6 text-primary/20" />
+                            <h3 class="mb-2 font-semibold text-gray-900">{t.title}</h3>
                             <p class="mb-4 leading-relaxed text-gray-600">{t.text}</p>
                             <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                                    {t.initials}
-                                </div>
+                                {t.avatar ? (
+                                    <img src={t.avatar} alt={t.name} loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover" />
+                                ) : (
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                                        {t.initials}
+                                    </div>
+                                )}
                                 <div>
                                     <p class="font-semibold">{t.name}</p>
                                     <p class="text-sm text-gray-500">{t.location}</p>

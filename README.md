@@ -11,20 +11,6 @@ bun run build     # static output in dist/
 bun run preview   # serve the built site
 ```
 
-## 🔧 Before going live — edit ONE file
-
-All campaign-specific values live in **`src/config.ts`**. Update the `CONTACT` block with your real details:
-
-```ts
-export const CONTACT = {
-  whatsappNumber: '255788323254',   // digits only, no + or spaces
-  whatsappDisplay: '+255 788 323 254',
-  phone: '+255788323254',
-  email: 'hello@mufasasafaris.com',
-  ...
-}
-```
-
 Also in `config.ts`:
 - `OFFER` — price ($2,500), trip length (6 days), destination
 - `IMAGES` — hero + experience photos (currently placeholder Unsplash safari images; swap for Mufasa's own)
