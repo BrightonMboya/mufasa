@@ -1,0 +1,70 @@
+---
+import '../styles/global.css'
+import { OFFER, IMAGES } from '../config'
+
+interface Props {
+    title: string
+    description: string
+    faqs?: { question: string; answer: string }[]
+}
+
+const { title, description, faqs = [] } = Astro.props
+
+const schema: object[] = [
+    {
+        '@context': 'https://schema.org',
+        '@type': 'TouristTrip',
+        name: `Safari in Tanzania di ${OFFER.tripLength}`,
+        description,
+        offers: {
+            '@type': 'Offer',
+            price: OFFER.priceFrom,
+            priceCurrency: 'USD',
+        },
+    },
+]
+
+if (faqs.length) {
+    schema.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+    })
+}
+---
+
+<!doctype html>
+<html lang="it">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="generator" content={Astro.generator} />
+
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        {/* Paid-ads landing page — keep it out of the organic index. */}
+        <meta name="robots" content="noindex, nofollow" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={IMAGES.hero} />
+
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        {/* Preload the LCP hero image for a faster paint. */}
+        <link rel="preload" as="image" href={IMAGES.hero} fetchpriority="high" />
+
+        <script
+            type="application/ld+json"
+            set:html={JSON.stringify(schema)}
+        />
+    </head>
+    <body class="bg-background text-gray-900">
+        <slot />
+    </body>
+</html>

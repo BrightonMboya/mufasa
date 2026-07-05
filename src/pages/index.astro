@@ -1,0 +1,409 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Icon from '../components/Icon.astro'
+import InquiryForm from '../components/InquiryForm.astro'
+import { CONTACT, OFFER, IMAGES, whatsappLink } from '../config'
+
+const title = `Safari in Tanzania — Serengeti e Ngorongoro | Da ${OFFER.priceFromLabel} | ${OFFER.company}`
+const description = `Safari privato di ${OFFER.tripLength} in Tanzania attraverso il Serengeti e il Cratere di Ngorongoro. Tutto incluso da ${OFFER.priceFromLabel} a persona — tasse dei parchi, lodge, pasti e guide esperte. Richiedi un preventivo gratuito.`
+
+const faqs = [
+    {
+        question: 'Cosa è incluso nel prezzo?',
+        answer: `Il tuo safari di ${OFFER.tripLength} include tutte le tasse dei parchi e di conservazione, l'alloggio, tutti i pasti durante il safari, un veicolo 4x4 privato con tetto apribile, una guida esperta di lingua inglese e i trasferimenti dall'aeroporto. I voli internazionali non sono inclusi.`,
+    },
+    {
+        question: 'Qual è il periodo migliore per un safari in Tanzania?',
+        answer: "La Tanzania è una destinazione ideale tutto l'anno. La stagione secca (giugno–ottobre) offre l'avvistamento più facile della fauna, quando gli animali si radunano attorno all'acqua. Gli attraversamenti dei fiumi della Grande Migrazione raggiungono il culmine tra luglio e settembre, mentre la stagione delle nascite nel Serengeti meridionale va da gennaio a marzo.",
+    },
+    {
+        question: 'È un safari privato o di gruppo?',
+        answer: "Ogni viaggio è privato per impostazione predefinita — solo tu e i tuoi compagni, con veicolo e guida dedicati. Questo significa che decidi tu il ritmo, ti fermi quanto vuoi a ogni avvistamento e personalizzi l'itinerario. Su richiesta possiamo organizzare anche partenze di gruppo.",
+    },
+    {
+        question: 'Quanto è sicuro un safari in Tanzania?',
+        answer: 'Molto sicuro. Viaggi con una guida professionista e autorizzata che conosce a fondo i parchi, alloggi in lodge e campi selezionati e segui le regole del parco pensate per la sicurezza di ospiti e fauna. La Tanzania vanta una lunga e solida reputazione come destinazione di safari.',
+    },
+    {
+        question: 'Servono vaccinazioni o un visto?',
+        answer: "La maggior parte dei visitatori ha bisogno di un visto turistico (disponibile online o all'arrivo) e della prova della vaccinazione contro la febbre gialla se si proviene da un Paese a rischio di trasmissione. Inviamo a ogni viaggiatore una semplice checklist pre-partenza su visti, salute e bagaglio.",
+    },
+    {
+        question: 'Con quanto anticipo conviene prenotare?',
+        answer: "Consigliamo di prenotare con 3–6 mesi di anticipo, soprattutto per l'alta stagione (giugno–ottobre) e i mesi della Grande Migrazione, quando i migliori lodge e campi si riempiono presto. Detto questo, spesso riusciamo a organizzare viaggi anche con poco preavviso — basta chiedere.",
+    },
+]
+
+const heroWhatsapp = whatsappLink()
+
+const included = [
+    { icon: 'shield', title: 'Tutte le Tasse dei Parchi e di Conservazione', desc: "Serengeti, Cratere di Ngorongoro e ogni tassa d'ingresso lungo il percorso — tutto incluso.", value: 'Nessun costo nascosto' },
+    { icon: 'heart', title: 'Lodge e Campi Selezionati', desc: 'Lodge confortevoli e campi tendati scelti per posizione, vista e servizio.' },
+    { icon: 'users', title: 'Guida Privata Esperta', desc: 'Una guida autorizzata di lingua inglese, con anni di esperienza nella savana.' },
+    { icon: 'mapPin', title: 'Veicolo 4x4 Privato', desc: 'La tua Land Cruiser con tetto apribile per un avvistamento e foto senza ostacoli.' },
+    { icon: 'utensils', title: 'Tutti i Pasti durante il Safari', desc: 'Pensione completa — colazione, pranzo e cena, più acqua in bottiglia nel veicolo.' },
+    { icon: 'phone', title: 'Trasferimenti Aeroportuali', desc: "Prelievo e riconsegna all'aeroporto internazionale del Kilimanjaro, e assistenza 24/7 durante il viaggio." },
+]
+
+const itinerary = [
+    { name: 'Arrivo al Kilimanjaro e Arusha', description: 'Prelievo in aeroporto e trasferimento al tuo lodge ad Arusha. In serata, briefing sul viaggio con la guida e cena di benvenuto.' },
+    { name: 'Parco Nazionale del Tarangire', description: 'Trasferimento al Tarangire, celebre per gli enormi branchi di elefanti e gli antichi baobab. Nel pomeriggio, safari lungo il fiume.' },
+    { name: 'Serengeti Centrale', description: 'Viaggio verso le infinite pianure del Serengeti. Safari lungo il tragitto alla ricerca di leoni, ghepardi e della Grande Migrazione.' },
+    { name: 'Giornata Intera nel Serengeti', description: "Un'intera giornata alla scoperta del Serengeti con safari mattutino e pomeridiano — la migliore occasione per vedere i grandi felini a caccia." },
+    { name: 'Cratere di Ngorongoro', description: 'Discesa nel Cratere di Ngorongoro, un anfiteatro naturale ricco di fauna, incluso il raro rinoceronte nero.' },
+    { name: 'Rientro e Partenza', description: "Mattinata di relax, poi trasferimento ad Arusha o all'aeroporto del Kilimanjaro per il volo di ritorno. Estensione a Zanzibar facoltativa." },
+]
+
+const trustSignals = [
+    { icon: 'mapPin', text: 'Operatore locale in Tanzania' },
+    { icon: 'users', text: 'Guide locali autorizzate' },
+    { icon: 'shield', text: 'Tasse dei parchi incluse' },
+    { icon: 'heart', text: 'Itinerari su misura' },
+    { icon: 'check', text: 'Preventivo senza impegno' },
+]
+
+const experienceHighlights = [
+    { icon: 'binoculars', text: 'Avvistamento dei Big Five' },
+    { icon: 'users', text: 'Guida e veicolo privati' },
+    { icon: 'mountain', text: 'Serengeti e Ngorongoro' },
+    { icon: 'heart', text: 'Stagione della Grande Migrazione' },
+]
+
+const whyBook = [
+    { title: 'Presenti sul Territorio in Tanzania', desc: 'Operiamo direttamente da Arusha con guide e veicoli nostri — nessun intermediario, nessun tour esternalizzato. Parli con le persone che gestiscono il tuo safari.' },
+    { title: 'Costruito Interamente su di Te', desc: "Ogni itinerario è privato e su misura. Vuoi più tempo con i grandi felini, un volo in mongolfiera o un'estensione al mare a Zanzibar? Lo costruiamo attorno a te." },
+    { title: 'Parla con una Persona Vera', desc: 'Organizzi il viaggio direttamente con il tuo specialista safari via WhatsApp, email o telefono — non un call center. Risposte rapide, consigli onesti.' },
+    { title: 'Prezzi Onesti, Tutto Incluso', desc: "Un unico prezzo chiaro copre tasse dei parchi, alloggio, pasti, guida e veicolo. Nessun costo a sorpresa all'arrivo." },
+]
+
+const testimonials = [
+    { name: 'Giulia e Marco R.', location: 'Milano, Italia', initials: 'GM', text: 'Abbiamo visto un leopardo trascinare la preda su un albero al tramonto — la nostra guida ci ha posizionati alla perfezione. Mufasa ha curato ogni dettaglio e i lodge erano splendidi. Vale ogni centesimo.' },
+    { name: 'Alessandro T.', location: 'Roma, Italia', initials: 'AT', text: "Dal prelievo in aeroporto all'ultimo safari, tutto è filato liscio. La nostra guida riusciva a individuare un leone a un chilometro di distanza. La giornata al Cratere di Ngorongoro è stata indimenticabile." },
+    { name: 'Francesca e Luca B.', location: 'Torino, Italia', initials: 'FL', text: "Abbiamo confrontato diversi operatori e Mufasa è stato il più disponibile e trasparente. Hanno personalizzato tutto il viaggio via WhatsApp. L'attraversamento della migrazione è stato il viaggio di una vita." },
+]
+---
+
+<Layout title={title} description={description} faqs={faqs}>
+    {/* ================= STICKY MOBILE CTA ================= */}
+    <div id="sticky-cta" class="fixed inset-x-0 bottom-0 z-50 hidden border-t border-gray-200 bg-white p-3 shadow-lg lg:hidden">
+        <div class="flex gap-2">
+            <a href="#bottom-form" class="flex-1">
+                <span class="flex w-full items-center justify-center rounded-full bg-primary py-3 text-base font-semibold text-white">
+                    Preventivo Gratuito
+                </span>
+            </a>
+            <a href={heroWhatsapp} target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center rounded-full bg-green-600 px-5 text-white transition-colors hover:bg-green-700" aria-label="Scrivi su WhatsApp">
+                <Icon name="messageCircle" class="h-5 w-5" />
+            </a>
+        </div>
+    </div>
+
+    <main class="min-h-screen bg-background">
+        {/* ============================================================
+            SEZIONE 1 — HERO CON FORM
+            ============================================================ */}
+        <section id="top" class="relative min-h-[92vh] lg:min-h-screen">
+            <div class="absolute inset-0">
+                <img src={IMAGES.hero} alt="Elefanti e giraffa nelle pianure del Serengeti al tramonto" class="h-full w-full object-cover" fetchpriority="high" />
+                <div class="absolute inset-0 bg-black/70"></div>
+            </div>
+
+            <div class="relative z-10 mx-auto flex max-w-7xl flex-col gap-8 px-5 pt-16 pb-12 sm:px-8 lg:flex-row lg:items-center lg:gap-12 lg:pt-20 lg:pb-16">
+                {/* Sinistra: testo */}
+                <div class="flex-1 lg:pr-4">
+                    <div class="mb-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
+                        <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        Scelto da viaggiatori di oltre 20 Paesi
+                    </div>
+
+                    <h1 class="mb-5 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.25rem]">
+                        Il Tuo Safari Privato in Tanzania — Serengeti, Ngorongoro e la Grande Migrazione
+                    </h1>
+
+                    <p class="mb-6 max-w-xl text-lg leading-relaxed text-white/90 md:text-xl">
+                        Un safari su misura di {OFFER.tripLength} da
+                        <span class="font-semibold text-white">{OFFER.priceFromLabel} a persona</span>
+                        — tasse dei parchi, lodge, pasti, un 4x4 privato e una guida esperta inclusi.
+                    </p>
+
+                    <div class="mb-6 flex flex-col gap-3 text-sm text-white/80 sm:flex-row sm:gap-6">
+                        <span class="flex items-center gap-2"><Icon name="mapPin" class="h-4 w-4 text-white/60" />Operatore locale in Tanzania</span>
+                        <span class="flex items-center gap-2"><Icon name="users" class="h-4 w-4 text-white/60" />Guida e veicolo privati</span>
+                        <span class="flex items-center gap-2"><Icon name="clock" class="h-4 w-4 text-white/60" />Risposta in poche ore</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1">
+                            {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />)}
+                        </div>
+                        <span class="text-sm text-white/70">Valutato 5/5 dai viaggiatori</span>
+                    </div>
+
+                    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <a href={heroWhatsapp} target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-green-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-700">
+                            <Icon name="messageCircle" class="h-5 w-5" />
+                            Scrivici su WhatsApp — Risposta Veloce
+                        </a>
+                        <a href={`tel:${CONTACT.phone}`}
+                            class="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10">
+                            <Icon name="phone" class="h-4 w-4" />
+                            Chiamaci
+                        </a>
+                    </div>
+                </div>
+
+                {/* Destra: form */}
+                <div class="w-full shrink-0 lg:w-[420px]">
+                    <div class="rounded-2xl border border-white/10 bg-white p-6 shadow-2xl md:p-8">
+                        <h2 class="mb-1 text-xl font-bold text-gray-900">Ricevi il Tuo Preventivo Gratuito</h2>
+                        <p class="mb-5 text-sm text-gray-500">
+                            Indicaci le tue date — ti invieremo un itinerario e un preventivo personalizzati. Senza impegno.
+                        </p>
+                        <InquiryForm id="hero-form" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 2 — SEGNALI DI FIDUCIA
+            ============================================================ */}
+        <section class="border-b bg-white py-6">
+            <div class="mx-auto grid max-w-5xl grid-cols-2 gap-4 px-6 sm:grid-cols-3 lg:grid-cols-5">
+                {trustSignals.map((item) => (
+                    <div class="flex items-center gap-2 text-sm font-medium text-gray-700">
+                        <Icon name={item.icon as any} class="h-5 w-5 text-primary" />
+                        <span>{item.text}</span>
+                    </div>
+                ))}
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 3 — L'ESPERIENZA
+            ============================================================ */}
+        <section class="py-16 lg:py-20">
+            <div class="mx-auto max-w-6xl px-6">
+                <div class="grid items-center gap-10 lg:grid-cols-2">
+                    <div>
+                        <h2 class="mb-5 text-3xl font-bold md:text-4xl">Il Safari di una Vita</h2>
+                        <div class="space-y-4 text-lg leading-relaxed text-gray-600">
+                            <p>
+                                Attraversa le infinite pianure del Serengeti a bordo del tuo 4x4, con
+                                il tetto aperto, mentre i leoni sonnecchiano nell'erba e gli gnu si
+                                estendono fino all'orizzonte. Scendi nel Cratere di Ngorongoro — una
+                                meraviglia naturale ricca di fauna, dai rinoceronti neri ai laghi rosa
+                                di fenicotteri.
+                            </p>
+                            <p>
+                                Ogni viaggio è privato e costruito su di te. Piccoli dettagli, guide
+                                esperte e consigli onesti trasformano un sogno nel viaggio di cui
+                                parlerai per tutta la vita.
+                            </p>
+                        </div>
+                        <div class="mt-6 grid grid-cols-2 gap-4">
+                            {experienceHighlights.map((item) => (
+                                <div class="flex items-center gap-2 text-sm font-medium text-gray-600">
+                                    <Icon name={item.icon as any} class="h-5 w-5 text-primary" />
+                                    {item.text}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="relative aspect-[3/4] overflow-hidden rounded-xl">
+                            <img src={IMAGES.experienceA} alt="Veicolo da safari osserva i leoni nel Serengeti" class="h-full w-full object-cover" loading="lazy" />
+                        </div>
+                        <div class="relative aspect-[3/4] overflow-hidden rounded-xl">
+                            <img src={IMAGES.experienceB} alt="Fauna selvatica nelle pianure della Tanzania" class="h-full w-full object-cover" loading="lazy" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 4 — COSA È INCLUSO
+            ============================================================ */}
+        <section class="bg-gray-50 py-16 lg:py-20">
+            <div class="mx-auto max-w-6xl px-6">
+                <div class="mb-4 text-center">
+                    <h2 class="mb-3 text-3xl font-bold md:text-4xl">Tutto Incluso da {OFFER.priceFromLabel} a Persona</h2>
+                    <p class="mx-auto max-w-2xl text-lg text-gray-600">
+                        Nessun costo nascosto. Nessuna sorpresa. Un unico prezzo chiaro copre il tuo intero safari di {OFFER.tripLength}.
+                    </p>
+                </div>
+                <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {included.map((item) => (
+                        <div class="rounded-xl border bg-white p-6 shadow-sm">
+                            <div class="mb-3 flex items-center justify-between">
+                                <Icon name={item.icon as any} class="h-6 w-6 text-primary" />
+                                {item.value && (
+                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">{item.value}</span>
+                                )}
+                            </div>
+                            <h3 class="mb-2 text-lg font-semibold">{item.title}</h3>
+                            <p class="text-sm leading-relaxed text-gray-600">{item.desc}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 5 — ITINERARIO
+            ============================================================ */}
+        <section class="py-16 lg:py-20">
+            <div class="mx-auto max-w-4xl px-6">
+                <h2 class="mb-3 text-3xl font-bold md:text-4xl">Il Tuo Itinerario di {OFFER.tripLength}</h2>
+                <p class="mb-10 text-lg text-gray-600">Un itinerario di esempio — personalizziamo ogni viaggio in base alle tue preferenze.</p>
+                <div class="space-y-0">
+                    {itinerary.map((day, index) => (
+                        <div class="relative flex gap-4 pb-8 last:pb-0">
+                            {index < itinerary.length - 1 && (
+                                <div class="absolute left-5 top-10 h-full w-px bg-primary/20"></div>
+                            )}
+                            <div class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                                {index + 1}
+                            </div>
+                            <div class="flex-1 rounded-xl border bg-white p-5 shadow-sm">
+                                <h3 class="mb-1 text-lg font-semibold">Giorno {index + 1}: {day.name}</h3>
+                                <p class="leading-relaxed text-gray-600">{day.description}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 6 — PERCHÉ PRENOTARE CON MUFASA
+            ============================================================ */}
+        <section class="bg-gray-50 py-16 lg:py-20">
+            <div class="mx-auto max-w-4xl px-6">
+                <h2 class="mb-10 text-center text-3xl font-bold md:text-4xl">Perché Prenotare con {OFFER.company}</h2>
+                <div class="grid gap-8 md:grid-cols-2">
+                    {whyBook.map((item) => (
+                        <div class="flex gap-4">
+                            <Icon name="check" class="mt-1 h-6 w-6 shrink-0 text-primary" />
+                            <div>
+                                <h3 class="mb-1 text-lg font-semibold">{item.title}</h3>
+                                <p class="leading-relaxed text-gray-600">{item.desc}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 7 — TESTIMONIANZE
+            ============================================================ */}
+        <section class="py-16 lg:py-20">
+            <div class="mx-auto max-w-5xl px-6">
+                <h2 class="mb-3 text-center text-3xl font-bold md:text-4xl">Cosa Dicono i Nostri Viaggiatori</h2>
+                <p class="mb-10 text-center text-lg text-gray-600">Esperienze reali da safari reali</p>
+                <div class="grid gap-6 md:grid-cols-3">
+                    {testimonials.map((t) => (
+                        <div class="rounded-xl border bg-white p-6 shadow-sm">
+                            <div class="mb-3 flex items-center gap-1">
+                                {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />)}
+                            </div>
+                            <Icon name="quote" class="mb-2 h-6 w-6 text-primary/20" />
+                            <p class="mb-4 leading-relaxed text-gray-600">{t.text}</p>
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                                    {t.initials}
+                                </div>
+                                <div>
+                                    <p class="font-semibold">{t.name}</p>
+                                    <p class="text-sm text-gray-500">{t.location}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 8 — SECONDO FORM + CONTATTI
+            ============================================================ */}
+        <section id="bottom-form" class="bg-gray-900 py-16 lg:py-20">
+            <div class="mx-auto max-w-xl px-6">
+                <div class="mb-8 text-center">
+                    <h2 class="mb-3 text-3xl font-bold text-white md:text-4xl">Inizia a Pianificare il Tuo Safari</h2>
+                    <p class="text-lg text-gray-300">
+                        Dicci quando vorresti partire e ti invieremo un itinerario e un preventivo personalizzati entro poche ore — senza impegno.
+                    </p>
+                </div>
+                <div class="rounded-2xl border border-gray-700 bg-white p-6 shadow-xl md:p-8">
+                    <InquiryForm id="bottom-inquiry" submitLabel="Ricevi il Preventivo Gratuito su WhatsApp" />
+                </div>
+                <div class="mt-8 text-center">
+                    <p class="mb-4 text-sm text-gray-400">Preferisci contattarci direttamente?</p>
+                    <div class="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                        <a href={heroWhatsapp} target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 rounded-full bg-green-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-green-700">
+                            <Icon name="messageCircle" class="h-5 w-5" />
+                            Scrivici su WhatsApp
+                        </a>
+                        <a href={`mailto:${CONTACT.email}`}
+                            class="inline-flex items-center gap-2 rounded-full border border-gray-600 px-6 py-3 text-sm font-medium text-gray-300 transition-colors hover:bg-gray-800">
+                            {CONTACT.email}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            FAQ
+            ============================================================ */}
+        <section class="bg-white py-16 lg:py-20">
+            <div class="mx-auto max-w-3xl px-6">
+                <h2 class="mb-10 text-center text-3xl font-bold md:text-4xl">Domande Frequenti</h2>
+                <div class="divide-y divide-gray-200 rounded-xl border">
+                    {faqs.map((f) => (
+                        <details class="group px-6">
+                            <summary class="flex cursor-pointer items-center justify-between py-5 text-left text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                                {f.question}
+                                <svg class="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            </summary>
+                            <p class="pb-5 leading-relaxed text-gray-600">{f.answer}</p>
+                        </details>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            FOOTER
+            ============================================================ */}
+        <footer class="border-t bg-white py-8">
+            <div class="mx-auto max-w-6xl px-6 text-center text-sm text-gray-500">
+                <p class="font-semibold text-gray-700">{OFFER.company}</p>
+                <p class="mt-1">
+                    <a href={heroWhatsapp} target="_blank" rel="noopener noreferrer" class="hover:text-primary">WhatsApp {CONTACT.whatsappDisplay}</a>
+                    <span class="mx-2">·</span>
+                    <a href={`mailto:${CONTACT.email}`} class="hover:text-primary">{CONTACT.email}</a>
+                </p>
+                <p class="mt-3 text-xs text-gray-400">© {new Date().getFullYear()} {OFFER.company}. Safari su misura in Tanzania.</p>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Mostra la CTA mobile fissa dopo che il visitatore ha superato l'hero.
+        const cta = document.getElementById('sticky-cta')
+        if (cta) {
+            const onScroll = () => {
+                cta.classList.toggle('hidden', window.scrollY <= 600)
+            }
+            window.addEventListener('scroll', onScroll, { passive: true })
+            onScroll()
+        }
+    </script>
+</Layout>
