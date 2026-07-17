@@ -1,6 +1,10 @@
 ---
 import '../styles/global.css'
-import { OFFER, IMAGES } from '../config'
+import { OFFER, IMAGES, R2_BASE } from '../config'
+
+// Lodge photos come from a second origin, so the browser pays a DNS + TLS
+// handshake before the first one can load. Warm it up in the head.
+const r2Origin = new URL(R2_BASE).origin
 
 interface Props {
     title: string
@@ -19,7 +23,7 @@ const schema: object[] = [
         offers: {
             '@type': 'Offer',
             price: OFFER.priceFrom,
-            priceCurrency: 'USD',
+            priceCurrency: 'EUR',
         },
     },
 ]
@@ -59,6 +63,10 @@ if (faqs.length) {
 
         {/* Preload the LCP hero image for a faster paint. */}
         <link rel="preload" as="image" href={IMAGES.hero} fetchpriority="high" />
+
+        {/* Lodge photos come from R2 — open that connection early. */}
+        <link rel="preconnect" href={r2Origin} crossorigin />
+        <link rel="dns-prefetch" href={r2Origin} />
 
         <script
             type="application/ld+json"

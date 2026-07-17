@@ -1,9 +1,23 @@
 @import 'tailwindcss';
 
-/* Design tokens — earthy safari-green accent matching the reference LP. */
+/*
+ * Design tokens — King Mufasa's brand palette, sampled from the logo at
+ * kingmufasaexpeditions.com. The orange is confirmed twice: it's the logo's sun
+ * and it's hardcoded (#f7921e) in their WordPress theme.
+ *
+ * Contrast against white, for white-on-colour fills:
+ *   primary      #45652f   6.65:1  ✅ AA text
+ *   primary-dark #2f4720  10.28:1  ✅ AA text
+ *   brown        #461c13  14.62:1  ✅ AA text
+ *   accent       #f7941d   2.28:1  ❌ never behind white text — fills/icons only
+ *   sand         #e1d2a7   1.50:1  ❌ background tint only
+ */
 @theme {
-    --color-primary: #2d6a4f;
-    --color-primary-dark: #1b4332;
+    --color-primary: #45652f;
+    --color-primary-dark: #2f4720;
+    --color-accent: #f7941d;
+    --color-sand: #e1d2a7;
+    --color-brown: #461c13;
     --color-background: #ffffff;
     --color-muted: #6b7280;
 

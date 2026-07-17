@@ -2,15 +2,22 @@
 import Layout from '../layouts/Layout.astro'
 import Icon from '../components/Icon.astro'
 import InquiryForm from '../components/InquiryForm.astro'
-import { CONTACT, OFFER, IMAGES, TRIPADVISOR, whatsappLink } from '../config'
+import { CONTACT, OFFER, IMAGES, TRIPADVISOR, PRICING, eur, priceFor, lodgePhoto, lodgeThumb, whatsappLink } from '../config'
 
-const title = `Safari in Tanzania — Serengeti e Ngorongoro | Da ${OFFER.priceFromLabel} | ${OFFER.company}`
-const description = `Safari privato di ${OFFER.tripLength} in Tanzania attraverso il Serengeti e il Cratere di Ngorongoro. Tutto incluso da ${OFFER.priceFromLabel} a persona — tasse dei parchi, lodge, pasti e guide esperte. Richiedi un preventivo gratuito.`
+// Il prezzo nei meta è quello per due persone — lo stesso che il visitatore
+// legge nell'hero. Un annuncio che promette il prezzo di gruppo e una pagina
+// che ne mostra un altro fa crollare le conversioni.
+const title = `Safari in Tanzania — Serengeti e Ngorongoro | ${eur(priceFor(2)!)} a persona | ${OFFER.company}`
+const description = `Safari privato di ${OFFER.tripLength} in Tanzania attraverso il Serengeti e il Cratere di Ngorongoro. Tutto incluso a ${eur(priceFor(2)!)} a persona in due, fino a ${OFFER.priceFromLabel} in gruppo — tasse dei parchi, lodge, pasti e guide esperte. Richiedi un preventivo gratuito.`
 
 const faqs = [
     {
         question: 'Cosa è incluso nel prezzo?',
         answer: `Il tuo safari di ${OFFER.tripLength} include tutte le tasse dei parchi e di conservazione, l'alloggio, tutti i pasti durante il safari, un veicolo 4x4 privato con tetto apribile, una guida esperta di lingua inglese e i trasferimenti dall'aeroporto. I voli internazionali non sono inclusi.`,
+    },
+    {
+        question: 'Perché il prezzo per persona cambia in base al numero di viaggiatori?',
+        answer: `I costi principali di un safari privato — il veicolo 4x4, la guida e il carburante — sono gli stessi che siate in due o in sei, quindi si dividono tra più persone. Anche le camere si condividono in doppia. Per questo il prezzo per persona scende da ${eur(priceFor(2)!)} in due a ${eur(OFFER.priceFrom)} in ${OFFER.priceFromGroupSize}. Viaggiatori singoli e gruppi da 7+ persone: scriveteci e prepariamo un preventivo dedicato.`,
     },
     {
         question: 'Qual è il periodo migliore per un safari in Tanzania?',
@@ -45,13 +52,110 @@ const included = [
     { icon: 'phone', title: 'Trasferimenti Aeroportuali', desc: "Prelievo e riconsegna all'aeroporto internazionale del Kilimanjaro, e assistenza 24/7 durante il viaggio." },
 ]
 
+/*
+ * `lodge: null` = departure day, no overnight stay.
+ *
+ * PHOTOS — reused from Ratiba's accommodation catalog rather than copied here,
+ * so replacing a lodge's photos there updates this page too. To add a lodge:
+ * find its images in Ratiba, paste the object keys below. The day card renders
+ * a thumbnail + gallery once a lodge has at least one photo, and falls back to
+ * a plain text line while the list is empty — so the page ships either way.
+ *
+ * Only real photography of the actual property. These are named third-party
+ * lodges, and a stock image under "Nakupenda Luxury Camp" tells a traveller
+ * they're sleeping somewhere they aren't. First photo becomes the thumbnail.
+ */
+/** `key` is the R2 object path from Ratiba's accommodation_images table. */
+type LodgePhoto = { key: string; alt: string }
+
+const NJIRO = '/accommodations/c9d7d124-cfb4-4089-8a62-00539aeb4a1e/'
+const ESCARPMENT = '/accommodations/3dfcd843-1316-41e1-8a93-4a3e92b60118/'
+const NAKUPENDA = '/accommodations/3e8bf82a-d639-43b3-b3b9-3a73f0f04c1f/'
+const WEAVERS = '/accommodations/fc48aece-8de2-4344-8e01-d3d50aa55a10/'
+const MVULI = '/accommodations/be11d7ed-fbea-4714-9527-a8d5578976a3/'
+
 const itinerary = [
-    { name: 'Arrivo al Kilimanjaro e Arusha', description: 'Prelievo in aeroporto e trasferimento al tuo lodge ad Arusha. In serata, briefing sul viaggio con la guida e cena di benvenuto.' },
-    { name: 'Parco Nazionale del Tarangire', description: 'Trasferimento al Tarangire, celebre per gli enormi branchi di elefanti e gli antichi baobab. Nel pomeriggio, safari lungo il fiume.' },
-    { name: 'Serengeti Centrale', description: 'Viaggio verso le infinite pianure del Serengeti. Safari lungo il tragitto alla ricerca di leoni, ghepardi e della Grande Migrazione.' },
-    { name: 'Giornata Intera nel Serengeti', description: "Un'intera giornata alla scoperta del Serengeti con safari mattutino e pomeridiano — la migliore occasione per vedere i grandi felini a caccia." },
-    { name: 'Cratere di Ngorongoro', description: 'Discesa nel Cratere di Ngorongoro, un anfiteatro naturale ricco di fauna, incluso il raro rinoceronte nero.' },
-    { name: 'Rientro e Partenza', description: "Mattinata di relax, poi trasferimento ad Arusha o all'aeroporto del Kilimanjaro per il volo di ritorno. Estensione a Zanzibar facoltativa." },
+    {
+        name: 'Arrivo al Kilimanjaro e Arusha',
+        description: 'Prelievo in aeroporto e trasferimento al tuo lodge ad Arusha. In serata, briefing sul viaggio con la guida e cena di benvenuto.',
+        lodge: {
+            name: 'Njiro Legacy',
+            area: 'Arusha',
+            photos: [
+                { key: `${NJIRO}1-aerial-pool-web.jpg`, alt: 'Vista aerea della piscina e dei giardini del Njiro Legacy, Arusha' },
+                { key: `${NJIRO}7-award-room-comfort.jpg`, alt: 'Camera matrimoniale Comfort del Njiro Legacy' },
+                { key: `${NJIRO}3-award-pool.jpg`, alt: 'Piscina circondata da palme al Njiro Legacy, Arusha' },
+                { key: `${NJIRO}12-instagram-legacy-5.jpg`, alt: 'Ospiti attorno al fuoco la sera al Njiro Legacy' },
+            ] as LodgePhoto[],
+        },
+    },
+    {
+        name: 'Parco Nazionale del Tarangire',
+        description: 'Trasferimento al Tarangire, celebre per gli enormi branchi di elefanti e gli antichi baobab. Nel pomeriggio, safari lungo il fiume.',
+        lodge: {
+            name: 'Escarpment Luxury Lodge',
+            area: 'Lago Manyara',
+            photos: [
+                { key: `${ESCARPMENT}1783324760244-VIP-Chalet-Exterior-View_11zon-scaled.jpg`, alt: "Esterno del chalet VIP con piscina privata all'Escarpment Luxury Lodge, Lago Manyara" },
+                { key: `${ESCARPMENT}1783324742054-MSS6404_11zon-1-scaled.jpg`, alt: 'Camera con letto a baldacchino e zanzariera, affacciata sulla Rift Valley' },
+                { key: `${ESCARPMENT}1783324740375-YTE2622_11zon-1-scaled.jpg`, alt: 'Bagno privato in legno con vasca freestanding e vista sulla foresta' },
+                { key: `${ESCARPMENT}1783324759188-MSS3261_11zon-1-scaled.jpg`, alt: 'Cena al tramonto sulla terrazza panoramica dell’Escarpment Luxury Lodge' },
+            ] as LodgePhoto[],
+        },
+    },
+    {
+        name: 'Serengeti Centrale',
+        description: 'Viaggio verso le infinite pianure del Serengeti. Safari lungo il tragitto alla ricerca di leoni, ghepardi e della Grande Migrazione.',
+        lodge: {
+            name: 'Nakupenda Luxury Camp',
+            area: 'Serengeti',
+            photos: [
+                { key: `${NAKUPENDA}1783423110308-nakupenda-luxury-camp-27.jpg`, alt: 'Suite tendata con letto matrimoniale affacciata sulle pianure del Serengeti' },
+                { key: `${NAKUPENDA}1783423108149-nakupenda-luxury-camp-74.jpg`, alt: 'Area salotto della tenda con poltrone e vista aperta sulla savana' },
+                { key: `${NAKUPENDA}1783423108849-nakupenda-luxury-camp-2.jpg`, alt: 'Veranda privata in legno della tenda, affacciata sul Serengeti' },
+                { key: `${NAKUPENDA}1783423108516-nakupenda-luxury-camp-66.jpg`, alt: 'Bagno privato della tenda rivestito in legno, con doccia' },
+            ] as LodgePhoto[],
+        },
+    },
+    {
+        name: 'Giornata Intera nel Serengeti',
+        description: "Un'intera giornata alla scoperta del Serengeti con safari mattutino e pomeridiano — la migliore occasione per vedere i grandi felini a caccia.",
+        // Tukaone run three camps in Central Serengeti (Hembe, Mwaloni, Weavers).
+        // Weavers is the one confirmed for this itinerary — name it in full so
+        // nobody has to guess again.
+        lodge: {
+            name: 'Tukaone Weavers Camp',
+            area: 'Serengeti Centrale',
+            photos: [
+                { key: `${WEAVERS}10-double-room-1.jpg`, alt: 'Tenda matrimoniale con letto a baldacchino e zanzariera al Tukaone Weavers Camp' },
+                { key: `${WEAVERS}9-the-camp-tukaone-weavers.jpg`, alt: 'Le tende del Tukaone Weavers Camp tra le acacie del Serengeti centrale' },
+                { key: `${WEAVERS}1783423262459-Tukaone-Weavers-Camp-3-r057zrarr9g419onh5bvr93f874iw8xw72vcle937s.jpg`, alt: 'Terrazza in legno del campo affacciata sulle pianure del Serengeti' },
+                { key: `${WEAVERS}14-dinning-tukaone-weavers-1.jpg`, alt: 'Tenda ristorante del Tukaone Weavers Camp apparecchiata per la cena' },
+            ] as LodgePhoto[],
+        },
+    },
+    {
+        name: 'Cratere di Ngorongoro',
+        description: 'Discesa nel Cratere di Ngorongoro, un anfiteatro naturale ricco di fauna, incluso il raro rinoceronte nero.',
+        // NB: Ratiba's catalog places this property in Karatu, on the road to the
+        // crater — not inside the Ngorongoro conservation area. Confirm the wording
+        // with the client before this goes live.
+        lodge: {
+            name: 'Mvuli Hotels Ngorongoro',
+            area: 'Karatu, Ngorongoro',
+            photos: [
+                { key: `${MVULI}1783359792965-PXL_20240714_1555176192-1.jpg`, alt: 'Esterno del Mvuli Hotels Ngorongoro al tramonto, con piscina e terrazza in legno' },
+                { key: `${MVULI}1783359793306-PXL_20240723_0358178732-EFFECTS-1.jpg`, alt: 'Piscina a sfioro affacciata sulle colline di Karatu al tramonto' },
+                { key: `${MVULI}1783359791606-PXL_20250108_0639401662-1.jpg`, alt: 'Balcone privato della camera con vista sulle colline verdi' },
+                { key: `${MVULI}1783359792578-PXL_20240714_102644950-EFFECTS-1.jpg`, alt: 'Tavolo apparecchiato sulla terrazza panoramica del Mvuli Hotels Ngorongoro' },
+            ] as LodgePhoto[],
+        },
+    },
+    {
+        name: 'Rientro e Partenza',
+        description: "Mattinata di relax, poi trasferimento ad Arusha o all'aeroporto del Kilimanjaro per il volo di ritorno. Estensione a Zanzibar facoltativa.",
+        lodge: null,
+    },
 ]
 
 const trustSignals = [
@@ -60,13 +164,6 @@ const trustSignals = [
     { icon: 'shield', text: 'Tasse dei parchi incluse' },
     { icon: 'heart', text: 'Itinerari su misura' },
     { icon: 'check', text: 'Preventivo senza impegno' },
-]
-
-const experienceHighlights = [
-    { icon: 'binoculars', text: 'Avvistamento dei Big Five' },
-    { icon: 'users', text: 'Guida e veicolo privati' },
-    { icon: 'mountain', text: 'Serengeti e Ngorongoro' },
-    { icon: 'heart', text: 'Stagione della Grande Migrazione' },
 ]
 
 const whyBook = [
@@ -120,7 +217,7 @@ const testimonials = [
                 {/* Sinistra: testo */}
                 <div class="flex-1 lg:pr-4">
                     <div class="mb-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
-                        <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        <Icon name="star" class="h-4 w-4 fill-accent text-accent" />
                         Scelto da viaggiatori di oltre 20 Paesi
                     </div>
 
@@ -128,16 +225,20 @@ const testimonials = [
                         Il Tuo Safari Privato in Tanzania — Serengeti, Ngorongoro e la Grande Migrazione
                     </h1>
 
-                    <p class="mb-6 max-w-xl text-lg leading-relaxed text-white/90 md:text-xl">
-                        Un safari su misura di {OFFER.tripLength} da
-                        <span class="font-semibold text-white">{OFFER.priceFromLabel} a persona</span>
+                    <p class="mb-2 max-w-xl text-lg leading-relaxed text-white/90 md:text-xl">
+                        Un safari su misura di {OFFER.tripLength} a
+                        <span class="font-semibold text-white">{eur(priceFor(2)!)} a persona in due</span>
                         — tasse dei parchi, lodge, pasti, un 4x4 privato e una guida esperta inclusi.
+                    </p>
+                    <p class="mb-6 text-sm text-white/60">
+                        Siete di più? Il prezzo scende fino a {OFFER.priceFromLabel} a persona ·
+                        <a href="#prezzi" class="underline underline-offset-2 hover:text-white/90">vedi tutti i prezzi</a>
                     </p>
 
 
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-1">
-                            {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />)}
+                            {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-accent text-accent" />)}
                         </div>
                         <span class="text-sm text-white/70">{TRIPADVISOR.rating}/5 su TripAdvisor · {TRIPADVISOR.reviewCount} recensioni</span>
                     </div>
@@ -179,73 +280,7 @@ const testimonials = [
         </section>
 
         {/* ============================================================
-            SEZIONE 3 — L'ESPERIENZA
-            ============================================================ */}
-        <section class="py-16 lg:py-20">
-            <div class="mx-auto max-w-6xl px-6">
-                <div class="grid items-center gap-10 lg:grid-cols-2">
-                    <div>
-                        <h2 class="mb-5 text-3xl font-bold md:text-4xl">Il Safari di una Vita</h2>
-                        <div class="space-y-4 text-lg leading-relaxed text-gray-600">
-                            <p>
-                                Attraversa le infinite pianure del Serengeti a bordo del tuo 4x4, con
-                                il tetto aperto, mentre i leoni sonnecchiano nell'erba e gli gnu si
-                                estendono fino all'orizzonte. Scendi nel Cratere di Ngorongoro — una
-                                meraviglia naturale ricca di fauna, dai rinoceronti neri ai laghi rosa
-                                di fenicotteri.
-                            </p>
-                            <p>
-                                Ogni viaggio è privato e costruito su di te. Piccoli dettagli, guide
-                                esperte e consigli onesti trasformano un sogno nel viaggio di cui
-                                parlerai per tutta la vita.
-                            </p>
-                        </div>
-                        <div class="mt-6 grid grid-cols-2 gap-4">
-                            {experienceHighlights.map((item) => (
-                                <div class="flex items-center gap-2 text-sm font-medium text-gray-600">
-                                    <Icon name={item.icon as any} class="h-5 w-5 text-primary" />
-                                    {item.text}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
-                        <img src={IMAGES.experience} alt="Esperienza di safari nella fauna selvatica della Tanzania" class="h-full w-full object-cover" loading="lazy" />
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {/* ============================================================
-            SEZIONE 4 — COSA È INCLUSO
-            ============================================================ */}
-        <section class="bg-gray-50 py-16 lg:py-20">
-            <div class="mx-auto max-w-6xl px-6">
-                <div class="mb-4 text-center">
-                    <h2 class="mb-3 text-3xl font-bold md:text-4xl">Tutto Incluso da {OFFER.priceFromLabel} a Persona</h2>
-                    <p class="mx-auto max-w-2xl text-lg text-gray-600">
-                        Nessun costo nascosto. Nessuna sorpresa. Un unico prezzo chiaro copre il tuo intero safari di {OFFER.tripLength}.
-                    </p>
-                </div>
-                <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {included.map((item) => (
-                        <div class="rounded-xl border bg-white p-6 shadow-sm">
-                            <div class="mb-3 flex items-center justify-between">
-                                <Icon name={item.icon as any} class="h-6 w-6 text-primary" />
-                                {item.value && (
-                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">{item.value}</span>
-                                )}
-                            </div>
-                            <h3 class="mb-2 text-lg font-semibold">{item.title}</h3>
-                            <p class="text-sm leading-relaxed text-gray-600">{item.desc}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        {/* ============================================================
-            SEZIONE 5 — ITINERARIO
+            SEZIONE 3 — ITINERARIO
             ============================================================ */}
         <section class="py-16 lg:py-20">
             <div class="mx-auto max-w-4xl px-6">
@@ -263,6 +298,42 @@ const testimonials = [
                             <div class="flex-1 rounded-xl border bg-white p-5 shadow-sm">
                                 <h3 class="mb-1 text-lg font-semibold">Giorno {index + 1}: {day.name}</h3>
                                 <p class="leading-relaxed text-gray-600">{day.description}</p>
+                                {day.lodge && day.lodge.photos.length > 0 ? (
+                                    <details class="group/lodge mt-3 border-t border-gray-100 pt-3">
+                                        <summary class="flex cursor-pointer items-center gap-3 text-sm [&::-webkit-details-marker]:hidden">
+                                            <img src={lodgeThumb(day.lodge.photos[0].key)} alt={day.lodge.photos[0].alt}
+                                                width="48" height="48" loading="lazy"
+                                                class="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                                            <span class="min-w-0">
+                                                <span class="block truncate font-semibold text-gray-900">{day.lodge.name}</span>
+                                                <span class="block text-xs text-gray-500">{day.lodge.area} · pernottamento</span>
+                                            </span>
+                                            <span class="ml-auto flex shrink-0 items-center gap-1 font-medium text-primary">
+                                                {day.lodge.photos.length} foto
+                                                <svg class="h-4 w-4 transition-transform group-open/lodge:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                            </span>
+                                        </summary>
+                                        {/* Four photos per lodge — 2×2 at every width, no orphan row. */}
+                                        <div class="mt-3 grid grid-cols-2 gap-2">
+                                            {day.lodge.photos.map((photo) => (
+                                                <img src={lodgePhoto(photo.key)} alt={photo.alt}
+                                                    width="800" height="600" loading="lazy"
+                                                    class="aspect-[4/3] w-full rounded-lg object-cover" />
+                                            ))}
+                                        </div>
+                                    </details>
+                                ) : (
+                                    <div class="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3 text-sm">
+                                        <Icon name="bed" class="h-4 w-4 shrink-0 text-primary" />
+                                        {day.lodge ? (
+                                            <span class="text-gray-700">
+                                                Pernottamento: <span class="font-semibold text-gray-900">{day.lodge.name}</span>
+                                            </span>
+                                        ) : (
+                                            <span class="text-gray-500">Nessun pernottamento — giorno di partenza</span>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ))}
@@ -271,29 +342,138 @@ const testimonials = [
         </section>
 
         {/* ============================================================
-            SEZIONE 6 — PERCHÉ PRENOTARE CON MUFASA
+            SEZIONE 4 — PREZZI
+            Il prezzo per persona scende al crescere del gruppo. Su desktop
+            rendiamo la tabella orizzontale; su mobile diventa un elenco.
             ============================================================ */}
-        <section class="bg-gray-50 py-16 lg:py-20">
-            <div class="mx-auto max-w-4xl px-6">
-                <h2 class="mb-10 text-center text-3xl font-bold md:text-4xl">Perché Prenotare con {OFFER.company}</h2>
-                <div class="grid gap-8 md:grid-cols-2">
-                    {whyBook.map((item) => (
-                        <div class="flex gap-4">
-                            <Icon name="check" class="mt-1 h-6 w-6 shrink-0 text-primary" />
+        <section id="prezzi" class="bg-gray-50 py-16 lg:py-20">
+            <div class="mx-auto max-w-6xl px-6">
+                <div class="mb-10 text-center">
+                    <h2 class="mb-3 text-3xl font-bold md:text-4xl">Prezzi — Tutto Incluso</h2>
+                    <p class="mx-auto max-w-2xl text-lg text-gray-600">
+                        Prezzo per persona per il safari di {OFFER.tripLength}. Più siete, meno paga ciascuno.
+                        Tasse dei parchi, lodge, pasti, 4x4 privato e guida sempre inclusi.
+                    </p>
+                </div>
+
+                {/* Desktop: tabella orizzontale */}
+                <div class="hidden overflow-hidden rounded-2xl border bg-white shadow-sm lg:block">
+                    <table class="w-full text-center">
+                        <thead>
+                            <tr class="border-b bg-gray-50">
+                                <th class="px-4 py-4 text-left text-sm font-bold text-gray-900">Partenze</th>
+                                {PRICING.tiers.map((tier) => (
+                                    <th class="px-3 py-4">
+                                        <div class="text-sm font-bold text-gray-900">{tier.label}</div>
+                                        <div class="mt-0.5 text-xs font-normal text-gray-500">{tier.rooms}</div>
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="px-4 py-5 text-left text-sm text-gray-700">
+                                    {PRICING.validFrom} – {PRICING.validTo}
+                                    <div class="text-xs text-gray-500">Partenze giornaliere</div>
+                                </td>
+                                {PRICING.tiers.map((tier) => (
+                                    <td class={`px-3 py-5 ${tier.badge ? 'bg-primary/5' : ''}`}>
+                                        {tier.price ? (
+                                            <>
+                                                <div class="text-lg font-bold text-gray-900">{eur(tier.price)}</div>
+                                                {tier.badge && (
+                                                    <div class="mt-1 inline-block rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                                        {tier.badge}
+                                                    </div>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <span class="text-sm text-gray-400">n/d*</span>
+                                        )}
+                                    </td>
+                                ))}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Mobile: elenco */}
+                <div class="divide-y overflow-hidden rounded-2xl border bg-white shadow-sm lg:hidden">
+                    <div class="bg-gray-50 px-5 py-3 text-sm text-gray-700">
+                        <span class="font-semibold text-gray-900">Partenze giornaliere</span> · {PRICING.validFrom} – {PRICING.validTo}
+                    </div>
+                    {PRICING.tiers.map((tier) => (
+                        <div class={`flex items-center justify-between gap-4 px-5 py-4 ${tier.badge ? 'bg-primary/5' : ''}`}>
                             <div>
-                                <h3 class="mb-1 text-lg font-semibold">{item.title}</h3>
-                                <p class="leading-relaxed text-gray-600">{item.desc}</p>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-gray-900">{tier.label}</span>
+                                    {tier.badge && (
+                                        <span class="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                            {tier.badge}
+                                        </span>
+                                    )}
+                                </div>
+                                <div class="text-xs text-gray-500">{tier.rooms}</div>
                             </div>
+                            {tier.price ? (
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-gray-900">{eur(tier.price)}</div>
+                                    <div class="text-xs text-gray-500">a persona</div>
+                                </div>
+                            ) : (
+                                <span class="text-sm text-gray-400">Su richiesta*</span>
+                            )}
                         </div>
                     ))}
+                </div>
+
+                <p class="mt-4 text-center text-sm text-gray-500">
+                    * Gruppi da 7+ persone: scrivici e prepariamo un preventivo dedicato.
+                    Camere in doppia condivisa. I voli internazionali non sono inclusi.
+                </p>
+
+                <div class="mt-8 text-center">
+                    <a href="#bottom-form"
+                        class="inline-flex items-center justify-center rounded-full bg-primary px-8 py-3.5 text-base font-semibold text-white transition-colors hover:bg-primary-dark">
+                        Ricevi il Tuo Preventivo Gratuito
+                    </a>
+                    <p class="mt-3 text-sm text-gray-500">Nessun pagamento richiesto · Rispondiamo entro poche ore</p>
                 </div>
             </div>
         </section>
 
         {/* ============================================================
-            SEZIONE 7 — TESTIMONIANZE
+            SEZIONE 5 — COSA È INCLUSO
             ============================================================ */}
         <section class="py-16 lg:py-20">
+            <div class="mx-auto max-w-6xl px-6">
+                <div class="mb-4 text-center">
+                    <h2 class="mb-3 text-3xl font-bold md:text-4xl">Cosa È Incluso nel Tuo Safari</h2>
+                    <p class="mx-auto max-w-2xl text-lg text-gray-600">
+                        Nessun costo nascosto. Nessuna sorpresa. Un unico prezzo chiaro copre il tuo intero safari di {OFFER.tripLength}.
+                    </p>
+                </div>
+                <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {included.map((item) => (
+                        <div class="rounded-xl border bg-white p-6 shadow-sm">
+                            <div class="mb-3 flex items-center justify-between">
+                                <Icon name={item.icon as any} class="h-6 w-6 text-primary" />
+                                {item.value && (
+                                    <span class="rounded-full bg-sand px-3 py-1 text-xs font-semibold text-brown">{item.value}</span>
+                                )}
+                            </div>
+                            <h3 class="mb-2 text-lg font-semibold">{item.title}</h3>
+                            <p class="text-sm leading-relaxed text-gray-600">{item.desc}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 6 — TESTIMONIANZE
+            ============================================================ */}
+        <section class="bg-gray-50 py-16 lg:py-20">
             <div class="mx-auto max-w-5xl px-6">
                 <h2 class="mb-3 text-center text-3xl font-bold md:text-4xl">Cosa Dicono i Nostri Viaggiatori</h2>
                 <p class="mb-6 text-center text-lg text-gray-600">Esperienze reali da safari reali</p>
@@ -313,7 +493,7 @@ const testimonials = [
                     {testimonials.map((t) => (
                         <div class="rounded-xl border bg-white p-6 shadow-sm">
                             <div class="mb-3 flex items-center gap-1">
-                                {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-yellow-400 text-yellow-400" />)}
+                                {[...Array(5)].map(() => <Icon name="star" class="h-4 w-4 fill-accent text-accent" />)}
                             </div>
                             <h3 class="mb-2 font-semibold text-gray-900">{t.title}</h3>
                             <p class="mb-4 leading-relaxed text-gray-600">{t.text}</p>
@@ -329,6 +509,26 @@ const testimonials = [
                                     <p class="font-semibold">{t.name}</p>
                                     <p class="text-sm text-gray-500">{t.location}</p>
                                 </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ============================================================
+            SEZIONE 7 — PERCHÉ PRENOTARE CON MUFASA
+            ============================================================ */}
+        <section class="py-16 lg:py-20">
+            <div class="mx-auto max-w-4xl px-6">
+                <h2 class="mb-10 text-center text-3xl font-bold md:text-4xl">Perché Prenotare con {OFFER.company}</h2>
+                <div class="grid gap-8 md:grid-cols-2">
+                    {whyBook.map((item) => (
+                        <div class="flex gap-4">
+                            <Icon name="check" class="mt-1 h-6 w-6 shrink-0 text-primary" />
+                            <div>
+                                <h3 class="mb-1 text-lg font-semibold">{item.title}</h3>
+                                <p class="leading-relaxed text-gray-600">{item.desc}</p>
                             </div>
                         </div>
                     ))}
