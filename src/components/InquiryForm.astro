@@ -5,7 +5,7 @@
  * the visitor lands in a chat and the lead arrives in your WhatsApp inbox.
  * No backend required. The <script> is scoped per-instance via a unique id.
  */
-import { CONTACT, WEB3FORMS } from '../config'
+import { CONTACT, WEB3FORMS, GOOGLE_ADS } from '../config'
 
 interface Props {
     id?: string
@@ -20,7 +20,7 @@ const months = [
 ]
 ---
 
-<form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} data-w3f-key={WEB3FORMS.accessKey} novalidate>
+<form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} data-w3f-key={WEB3FORMS.accessKey} data-gads-conversion={GOOGLE_ADS.conversionSendTo} novalidate>
     {/* Honeypot — hidden from people, tempting to bots. Web3Forms drops any
         submission where this is filled, so the public key doesn't invite spam. */}
     <input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
@@ -70,7 +70,10 @@ const months = [
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
         {submitLabel}
     </button>
-    <p class="text-center text-xs text-gray-500">Nessun pagamento richiesto. Rispondiamo entro poche ore.</p>
+    <p class="text-center text-xs text-gray-500">
+        Nessun pagamento richiesto. Rispondiamo entro poche ore. Inviando accetti la nostra
+        <a href="/privacy" class="underline underline-offset-2 hover:text-primary">Informativa sulla Privacy</a>.
+    </p>
 
     {/* Shown after submit — guarantees feedback even if the WhatsApp tab was
         blocked, and offers a manual link as a fallback. */}
@@ -99,6 +102,15 @@ const months = [
             const w3fKey = form.dataset.w3fKey
             const get = (n: string) =>
                 (form.elements.namedItem(n) as HTMLInputElement | null)?.value?.trim() ?? ''
+
+            // Google Ads conversion — fired first so nothing downstream can stop
+            // it. Fired unconditionally: Consent Mode decides cookie vs cookieless
+            // ping, so denied-consent visitors are still counted via modelling.
+            const sendTo = form.dataset.gadsConversion
+            const gtag = (window as any).gtag
+            if (sendTo && typeof gtag === 'function') {
+                gtag('event', 'conversion', { send_to: sendTo })
+            }
 
             const name = get('name')
             const email = get('email')

@@ -44,14 +44,41 @@ if (faqs.length) {
 <!doctype html>
 <html lang="it">
     <head>
-        {/* Google tag (gtag.js) — Google Ads conversion tracking. `is:inline`
-            keeps Astro from bundling it so it loads exactly as Google expects,
-            as high in <head> as possible. The form-submit conversion event
-            lives in InquiryForm.astro. */}
+        {/* Google tag (gtag.js) — Google Ads conversion tracking + Consent
+            Mode v2. `is:inline` keeps Astro from bundling it so it loads exactly
+            as Google expects, as high in <head> as possible. The consent DEFAULT
+            must be pushed before `config`, hence it lives in this same block; the
+            banner that flips it to granted is at the end of <body>. The
+            form-submit conversion event lives in InquiryForm.astro. */}
         <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=AW-17771738706"></script>
         <script is:inline>
             window.dataLayer = window.dataLayer || []
             function gtag() { dataLayer.push(arguments) }
+
+            // Consent Mode v2 — deny by default (EEA/GDPR), BEFORE the tag
+            // configures. Denied still sends cookieless pings, which power
+            // Google's conversion modelling for visitors who never consent.
+            gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                wait_for_update: 500,
+            })
+
+            // Re-apply a returning visitor's prior "accept" immediately, so the
+            // tag isn't throttled for someone who already opted in.
+            try {
+                if (localStorage.getItem('mufasa-consent') === 'granted') {
+                    gtag('consent', 'update', {
+                        ad_storage: 'granted',
+                        ad_user_data: 'granted',
+                        ad_personalization: 'granted',
+                        analytics_storage: 'granted',
+                    })
+                }
+            } catch (e) {}
+
             gtag('js', new Date())
             gtag('config', 'AW-17771738706')
         </script>
@@ -87,5 +114,59 @@ if (faqs.length) {
     </head>
     <body class="bg-background text-gray-900">
         <slot />
+
+        {/* Cookie-consent banner — Consent Mode v2. Hidden by default; the
+            script below reveals it only when no prior choice is stored. z-[70]
+            keeps it above the sticky mobile CTA (z-50). */}
+        <div id="consent-banner" class="fixed inset-x-0 bottom-0 z-[70] hidden border-t border-gray-200 bg-white p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+            <div class="mx-auto flex max-w-5xl flex-col items-center gap-3 sm:flex-row sm:gap-6">
+                <p class="text-sm leading-relaxed text-gray-600">
+                    Usiamo i cookie per misurare le prestazioni dei nostri annunci e migliorare il sito.
+                    Puoi accettarli o rifiutarli. Maggiori dettagli nella nostra
+                    <a href="/privacy" class="font-medium text-primary underline underline-offset-2">Informativa sulla Privacy</a>.
+                </p>
+                <div class="flex w-full shrink-0 gap-3 sm:w-auto">
+                    <button type="button" data-consent="reject"
+                        class="flex-1 rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 sm:flex-none">
+                        Rifiuta
+                    </button>
+                    <button type="button" data-consent="accept"
+                        class="flex-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark sm:flex-none">
+                        Accetta
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script is:inline>
+            (function () {
+                var KEY = 'mufasa-consent'
+                var banner = document.getElementById('consent-banner')
+                if (!banner) return
+
+                var prior = null
+                try { prior = localStorage.getItem(KEY) } catch (e) {}
+                if (prior !== 'granted' && prior !== 'denied') banner.classList.remove('hidden')
+
+                function choose(consent) {
+                    try { localStorage.setItem(KEY, consent) } catch (e) {}
+                    if (consent === 'granted' && typeof window.gtag === 'function') {
+                        window.gtag('consent', 'update', {
+                            ad_storage: 'granted',
+                            ad_user_data: 'granted',
+                            ad_personalization: 'granted',
+                            analytics_storage: 'granted',
+                        })
+                    }
+                    banner.classList.add('hidden')
+                }
+
+                banner.querySelectorAll('[data-consent]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        choose(btn.getAttribute('data-consent') === 'accept' ? 'granted' : 'denied')
+                    })
+                })
+            })()
+        </script>
     </body>
 </html>

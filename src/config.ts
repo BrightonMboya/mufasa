@@ -49,6 +49,17 @@ export const WEB3FORMS = {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  GOOGLE ADS — conversion tracking.                                          */
+/*  The base gtag (AW-17771738706) + Consent Mode v2 live in Layout.astro.     */
+/*  This is the conversion action fired on form submit; value/currency come    */
+/*  from the conversion action's defaults set in the Google Ads UI.            */
+/* -------------------------------------------------------------------------- */
+export const GOOGLE_ADS = {
+    /** Full `send_to` ("AW-<id>/<label>") from the conversion event snippet. */
+    conversionSendTo: 'AW-17771738706/9EswCNn09NIcENLsnJpC',
+}
+
+/* -------------------------------------------------------------------------- */
 /*  OFFER                                                                      */
 /* -------------------------------------------------------------------------- */
 export const OFFER = {
