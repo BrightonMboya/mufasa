@@ -28,6 +28,27 @@ export const whatsappLink = (message: string = CONTACT.whatsappGreeting) =>
     `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(message)}`
 
 /* -------------------------------------------------------------------------- */
+/*  LEAD EMAIL — Web3Forms delivers each form submission to your inbox.        */
+/*  No backend, no database: the browser POSTs the fields to Web3Forms and     */
+/*  they email the address you registered the key with. This runs IN PARALLEL  */
+/*  with the WhatsApp handoff, so a lead is captured even if the visitor never  */
+/*  sends the WhatsApp message.                                                 */
+/* -------------------------------------------------------------------------- */
+export const WEB3FORMS = {
+    /**
+     * Web3Forms access key. Delivers each form submission to the inbox this key
+     * was registered with at https://web3forms.com (free tier: 250/month).
+     *
+     * Not a secret: the form POSTs from the browser, so this value is visible in
+     * the shipped page either way. It only permits submitting THIS form to your
+     * inbox (worst case: spam, which the honeypot blocks). Leave it '' to skip
+     * the email step — the form still opens WhatsApp.
+     */
+    accessKey: '8ecfc2c4-197c-4a99-bdf7-31f5154766d2',
+    endpoint: 'https://api.web3forms.com/submit',
+}
+
+/* -------------------------------------------------------------------------- */
 /*  OFFER                                                                      */
 /* -------------------------------------------------------------------------- */
 export const OFFER = {

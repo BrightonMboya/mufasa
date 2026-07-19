@@ -44,6 +44,18 @@ if (faqs.length) {
 <!doctype html>
 <html lang="it">
     <head>
+        {/* Google tag (gtag.js) — Google Ads conversion tracking. `is:inline`
+            keeps Astro from bundling it so it loads exactly as Google expects,
+            as high in <head> as possible. The form-submit conversion event
+            lives in InquiryForm.astro. */}
+        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=AW-17771738706"></script>
+        <script is:inline>
+            window.dataLayer = window.dataLayer || []
+            function gtag() { dataLayer.push(arguments) }
+            gtag('js', new Date())
+            gtag('config', 'AW-17771738706')
+        </script>
+
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

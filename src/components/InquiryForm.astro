@@ -5,7 +5,7 @@
  * the visitor lands in a chat and the lead arrives in your WhatsApp inbox.
  * No backend required. The <script> is scoped per-instance via a unique id.
  */
-import { CONTACT } from '../config'
+import { CONTACT, WEB3FORMS } from '../config'
 
 interface Props {
     id?: string
@@ -20,7 +20,10 @@ const months = [
 ]
 ---
 
-<form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} novalidate>
+<form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} data-w3f-key={WEB3FORMS.accessKey} novalidate>
+    {/* Honeypot — hidden from people, tempting to bots. Web3Forms drops any
+        submission where this is filled, so the public key doesn't invite spam. */}
+    <input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
     <div class="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm">
         <svg class="h-4 w-4 shrink-0 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         <span class="text-gray-700">Preventivo 100% gratuito, senza obbligo di prenotare</span>
@@ -68,31 +71,86 @@ const months = [
         {submitLabel}
     </button>
     <p class="text-center text-xs text-gray-500">Nessun pagamento richiesto. Rispondiamo entro poche ore.</p>
+
+    {/* Shown after submit — guarantees feedback even if the WhatsApp tab was
+        blocked, and offers a manual link as a fallback. */}
+    <div data-wa-success class="hidden rounded-lg border border-green-200 bg-green-50 p-4 text-center text-sm">
+        <p class="font-semibold text-green-800">Richiesta inviata! Ti risponderemo a breve.</p>
+        <p class="mt-1 text-gray-600">
+            Se WhatsApp non si è aperto,
+            <a data-wa-link href="#" target="_blank" rel="noopener noreferrer" class="font-medium text-green-700 underline underline-offset-2">aprilo qui</a>.
+        </p>
+    </div>
 </form>
 
 <script>
-    // Compose a WhatsApp message from the form fields and open the chat.
+    // On submit we do two independent things so a lead is never lost:
+    //   1. Open WhatsApp — the primary, instant path.
+    //   2. Email the lead via Web3Forms — a capture that survives even if the
+    //      visitor never sends the WhatsApp message.
+    // Neither can break the other: WhatsApp opens synchronously (so a popup
+    // blocker can't eat the user-gesture), and the email POST is best-effort.
     document.querySelectorAll<HTMLFormElement>('form[data-wa-number]').forEach((form) => {
         form.addEventListener('submit', (e) => {
             e.preventDefault()
             if (!form.reportValidity()) return
+
             const number = form.dataset.waNumber
+            const w3fKey = form.dataset.w3fKey
             const get = (n: string) =>
                 (form.elements.namedItem(n) as HTMLInputElement | null)?.value?.trim() ?? ''
 
-            const lines = [
+            const name = get('name')
+            const email = get('email')
+            const month = get('month')
+            const travellers = get('travellers')
+            const note = get('message')
+
+            // 1) WhatsApp — synchronous, so the click gesture isn't lost.
+            const waLines = [
                 'Ciao Mufasa! Vorrei un preventivo per un safari in Tanzania.',
                 '',
-                `Nome: ${get('name')}`,
-                `Email: ${get('email')}`,
-                `Mese del viaggio: ${get('month')}`,
-                `Viaggiatori: ${get('travellers')}`,
+                `Nome: ${name}`,
+                `Email: ${email}`,
+                `Mese del viaggio: ${month}`,
+                `Viaggiatori: ${travellers}`,
             ]
-            const message = get('message')
-            if (message) lines.push(`Note: ${message}`)
+            if (note) waLines.push(`Note: ${note}`)
+            const waUrl = `https://wa.me/${number}?text=${encodeURIComponent(waLines.join('\n'))}`
+            window.open(waUrl, '_blank', 'noopener')
 
-            const url = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`
-            window.open(url, '_blank', 'noopener')
+            // 2) Email via Web3Forms — parallel, best-effort. `keepalive` lets it
+            //    finish even if the tab is closed right after. Skipped (no error)
+            //    until an access key is set in config.ts.
+            if (w3fKey) {
+                fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    keepalive: true,
+                    body: JSON.stringify({
+                        access_key: w3fKey,
+                        subject: `Nuovo lead safari — ${name || 'senza nome'} (${travellers || '?'} pax · ${month || 'date flessibili'})`,
+                        from_name: 'Landing Safari Tanzania',
+                        replyto: email,
+                        botcheck: get('botcheck'),
+                        Nome: name,
+                        Email: email,
+                        'Mese del viaggio': month,
+                        Viaggiatori: travellers,
+                        Note: note || '—',
+                    }),
+                }).catch(() => {
+                    // The WhatsApp path already carries this lead; ignore transient
+                    // email failures rather than block or alarm the visitor.
+                })
+            }
+
+            // 3) Always confirm, and expose a manual WhatsApp link in case the
+            //    popup was blocked.
+            const success = form.querySelector<HTMLElement>('[data-wa-success]')
+            const link = form.querySelector<HTMLAnchorElement>('[data-wa-link]')
+            if (link) link.href = waUrl
+            if (success) success.classList.remove('hidden')
         })
     })
 </script>
