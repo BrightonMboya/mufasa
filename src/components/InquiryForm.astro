@@ -118,6 +118,17 @@ const months = [
             const travellers = get('travellers')
             const note = get('message')
 
+            // The visitor picks an Italian month; the lead email goes to an
+            // English-speaking team, so translate the value for the email only.
+            // WhatsApp and the form stay Italian (visitor-facing).
+            const MONTHS_EN: Record<string, string> = {
+                Gennaio: 'January', Febbraio: 'February', Marzo: 'March', Aprile: 'April',
+                Maggio: 'May', Giugno: 'June', Luglio: 'July', Agosto: 'August',
+                Settembre: 'September', Ottobre: 'October', Novembre: 'November',
+                Dicembre: 'December', Flessibile: 'Flexible',
+            }
+            const monthEn = MONTHS_EN[month] ?? month
+
             // 1) WhatsApp — synchronous, so the click gesture isn't lost.
             const waLines = [
                 'Ciao Mufasa! Vorrei un preventivo per un safari in Tanzania.',
@@ -141,15 +152,15 @@ const months = [
                     keepalive: true,
                     body: JSON.stringify({
                         access_key: w3fKey,
-                        subject: `Nuovo lead safari — ${name || 'senza nome'} (${travellers || '?'} pax · ${month || 'date flessibili'})`,
-                        from_name: 'Landing Safari Tanzania',
+                        subject: `New safari lead — ${name || 'no name'} (${travellers || '?'} pax · ${monthEn || 'flexible dates'})`,
+                        from_name: 'Tanzania Safari Landing',
                         replyto: email,
                         botcheck: get('botcheck'),
-                        Nome: name,
+                        Name: name,
                         Email: email,
-                        'Mese del viaggio': month,
-                        Viaggiatori: travellers,
-                        Note: note || '—',
+                        'Travel month': monthEn,
+                        Travellers: travellers,
+                        Notes: note || '—',
                     }),
                 }).catch(() => {
                     // The WhatsApp path already carries this lead; ignore transient
