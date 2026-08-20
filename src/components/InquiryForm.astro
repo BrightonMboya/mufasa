@@ -18,6 +18,11 @@ const months = [
     'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
     'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Flessibile',
 ]
+
+// Current year + the next two, so travellers booking well ahead can still pick
+// a year — plus "Flessibile" to match the month field's fallback option.
+const currentYear = new Date().getFullYear()
+const years = [currentYear, currentYear + 1, currentYear + 2, 'Flessibile']
 ---
 
 <form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} data-w3f-key={WEB3FORMS.accessKey} data-gads-conversion={GOOGLE_ADS.conversionSendTo} novalidate>
@@ -51,10 +56,19 @@ const months = [
             </select>
         </div>
         <div>
-            <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-travellers`}>Viaggiatori</label>
-            <input id={`${id}-travellers`} name="travellers" type="number" min="1" max="20" value="2"
-                class="h-10 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
+            <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-year`}>Anno del Viaggio</label>
+            <select id={`${id}-year`} name="year" required
+                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30">
+                <option value="">Seleziona l'anno</option>
+                {years.map((y) => <option value={y}>{y}</option>)}
+            </select>
         </div>
+    </div>
+
+    <div>
+        <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-travellers`}>Viaggiatori</label>
+        <input id={`${id}-travellers`} name="travellers" type="number" min="1" max="20" value="2"
+            class="h-10 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
     </div>
 
     <div>
@@ -103,9 +117,7 @@ const months = [
             const get = (n: string) =>
                 (form.elements.namedItem(n) as HTMLInputElement | null)?.value?.trim() ?? ''
 
-            // Google Ads conversion — fired first so nothing downstream can stop
-            // it. Fired unconditionally: Consent Mode decides cookie vs cookieless
-            // ping, so denied-consent visitors are still counted via modelling.
+            // Google Ads conversion — fired first so nothing downstream can stop it.
             const sendTo = form.dataset.gadsConversion
             const gtag = (window as any).gtag
             if (sendTo && typeof gtag === 'function') {
@@ -115,6 +127,7 @@ const months = [
             const name = get('name')
             const email = get('email')
             const month = get('month')
+            const year = get('year')
             const travellers = get('travellers')
             const note = get('message')
 
@@ -136,6 +149,7 @@ const months = [
                 `Nome: ${name}`,
                 `Email: ${email}`,
                 `Mese del viaggio: ${month}`,
+                `Anno del viaggio: ${year}`,
                 `Viaggiatori: ${travellers}`,
             ]
             if (note) waLines.push(`Note: ${note}`)
@@ -152,13 +166,14 @@ const months = [
                     keepalive: true,
                     body: JSON.stringify({
                         access_key: w3fKey,
-                        subject: `New safari lead — ${name || 'no name'} (${travellers || '?'} pax · ${monthEn || 'flexible dates'})`,
+                        subject: `New safari lead — ${name || 'no name'} (${travellers || '?'} pax · ${monthEn || 'flexible dates'} ${year || ''})`,
                         from_name: 'Tanzania Safari Landing',
                         replyto: email,
                         botcheck: get('botcheck'),
                         Name: name,
                         Email: email,
                         'Travel month': monthEn,
+                        'Travel year': year,
                         Travellers: travellers,
                         Notes: note || '—',
                     }),
