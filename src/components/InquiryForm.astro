@@ -5,7 +5,7 @@
  * the visitor lands in a chat and the lead arrives in your WhatsApp inbox.
  * No backend required. The <script> is scoped per-instance via a unique id.
  */
-import { CONTACT, WEB3FORMS, GOOGLE_ADS } from '../config'
+import { CONTACT, WEB3FORMS, GOOGLE_ADS, LEAD_SOURCE } from '../config'
 
 interface Props {
     id?: string
@@ -14,18 +14,40 @@ interface Props {
 
 const { id = 'inquiry', submitLabel = 'Verifica Disponibilità su WhatsApp' } = Astro.props
 
-const months = [
+const MONTHS_IT = [
     'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
-    'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Flessibile',
+    'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre',
 ]
 
-// Current year + the next two, so travellers booking well ahead can still pick
-// a year — plus "Flessibile" to match the month field's fallback option.
-const currentYear = new Date().getFullYear()
-const years = [currentYear, currentYear + 1, currentYear + 2, 'Flessibile']
+/*
+ * One chronological month+year list, rather than a month field and a year field
+ * the visitor has to combine. Two fields let them submit a window that cannot be
+ * booked — "Gennaio" paired with a year whose January has already gone — or a
+ * half-answer like "Flessibile" month with a fixed year. A single list can only
+ * produce a real travel window.
+ *
+ * Runs from the current month to the end of the third calendar year, the same
+ * span the two fields offered. Rebuilt at build time, so redeploys keep it from
+ * drifting into the past; a page cached across a month boundary only ever shows
+ * one stale option, and it stays selectable rather than breaking.
+ */
+const now = new Date()
+const currentYear = now.getFullYear()
+const travelWindows: { value: string; label: string }[] = []
+for (let y = currentYear; y <= currentYear + 2; y++) {
+    for (let m = y === currentYear ? now.getMonth() : 0; m < 12; m++) {
+        travelWindows.push({
+            // ISO-ish value so the script can translate it for the lead email
+            // without a second Italian→English month table.
+            value: `${y}-${String(m + 1).padStart(2, '0')}`,
+            label: `${MONTHS_IT[m]} ${y}`,
+        })
+    }
+}
 ---
 
-<form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} data-w3f-key={WEB3FORMS.accessKey} data-gads-conversion={GOOGLE_ADS.conversionSendTo} novalidate>
+<form id={id} class="space-y-4" data-wa-number={CONTACT.whatsappNumber} data-w3f-key={WEB3FORMS.accessKey} data-gads-conversion={GOOGLE_ADS.conversionSendTo}
+      data-source-tag={LEAD_SOURCE.tag} data-source-label={LEAD_SOURCE.label} novalidate>
     {/* Honeypot — hidden from people, tempting to bots. Web3Forms drops any
         submission where this is filled, so the public key doesn't invite spam. */}
     <input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
@@ -46,29 +68,37 @@ const years = [currentYear, currentYear + 1, currentYear + 2, 'Flessibile']
             class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
     </div>
 
-    <div class="grid grid-cols-2 gap-3">
-        <div>
-            <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-month`}>Mese del Viaggio</label>
-            <select id={`${id}-month`} name="month" required
-                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="">Seleziona il mese</option>
-                {months.map((m) => <option value={m}>{m}</option>)}
-            </select>
-        </div>
-        <div>
-            <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-year`}>Anno del Viaggio</label>
-            <select id={`${id}-year`} name="year" required
-                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="">Seleziona l'anno</option>
-                {years.map((y) => <option value={y}>{y}</option>)}
-            </select>
-        </div>
+    {/* Optional, and worth the extra field: the lead email exists to catch
+        visitors who submit but never send the WhatsApp message — and for those
+        the team currently has an address and no phone number. Left optional so
+        it can't cost a submission. `inputmode` gives phones a numeric keypad. */}
+    <div>
+        <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-whatsapp`}>
+            Numero WhatsApp <span class="font-normal text-gray-500">(facoltativo)</span>
+        </label>
+        <input id={`${id}-whatsapp`} name="whatsapp" type="tel" inputmode="tel" autocomplete="tel"
+            placeholder="+39 333 123 4567"
+            class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
     </div>
 
-    <div>
-        <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-travellers`}>Viaggiatori</label>
-        <input id={`${id}-travellers`} name="travellers" type="number" min="1" max="20" value="2"
-            class="h-10 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
+    <div class="grid grid-cols-2 gap-3">
+        <div>
+            <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-travel`}>Periodo del Viaggio</label>
+            <select id={`${id}-travel`} name="travel" required
+                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30">
+                <option value="">Seleziona il periodo</option>
+                {travelWindows.map((w) => <option value={w.value}>{w.label}</option>)}
+                {/* Kept as an explicit choice: a traveller who hasn't settled on
+                    dates is still a lead, and forcing a month would either lose
+                    them or invent a date the team then quotes against. */}
+                <option value="flessibile">Flessibile</option>
+            </select>
+        </div>
+        <div>
+            <label class="mb-1 block text-sm font-medium text-gray-800" for={`${id}-travellers`}>Viaggiatori</label>
+            <input id={`${id}-travellers`} name="travellers" type="number" min="1" max="20" value="2"
+                class="h-10 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
+        </div>
     </div>
 
     <div>
@@ -126,21 +156,45 @@ const years = [currentYear, currentYear + 1, currentYear + 2, 'Flessibile']
 
             const name = get('name')
             const email = get('email')
-            const month = get('month')
-            const year = get('year')
+            const whatsapp = get('whatsapp')
             const travellers = get('travellers')
             const note = get('message')
 
-            // The visitor picks an Italian month; the lead email goes to an
-            // English-speaking team, so translate the value for the email only.
-            // WhatsApp and the form stay Italian (visitor-facing).
-            const MONTHS_EN: Record<string, string> = {
-                Gennaio: 'January', Febbraio: 'February', Marzo: 'March', Aprile: 'April',
-                Maggio: 'May', Giugno: 'June', Luglio: 'July', Agosto: 'August',
-                Settembre: 'September', Ottobre: 'October', Novembre: 'November',
-                Dicembre: 'December', Flessibile: 'Flexible',
-            }
-            const monthEn = MONTHS_EN[month] ?? month
+            // Where the lead came from — full URL, so any utm_* / gclid the ad
+            // click carried survives into the inbox, and the admin can open the
+            // exact page (and form: hero vs. bottom) the visitor submitted from.
+            const pageUrl = window.location.href
+
+            // Mufasa also takes quote requests by phone, from the main site and
+            // from agents, so the email says outright that this one came from
+            // the landing page — and, where the URL reveals it, which click paid
+            // for it. `gclid` is appended by Google Ads' own auto-tagging.
+            const sourceTag = form.dataset.sourceTag || 'Landing Page'
+            const sourceLabel = form.dataset.sourceLabel || 'Campaign landing page'
+            const params = new URLSearchParams(window.location.search)
+            const utmSource = params.get('utm_source')
+            const utmCampaign = params.get('utm_campaign')
+            const channel = params.get('gclid')
+                ? 'Google Ads — paid click'
+                : utmSource
+                  ? [utmSource, utmCampaign].filter(Boolean).join(' · ')
+                  : 'Direct / organic (no ad click tracked)'
+
+            // The travel window renders twice: Italian for WhatsApp and the
+            // form (visitor-facing), English for the lead email (the team reads
+            // it). The Italian side is the option's own label, so there is no
+            // second copy of the month names to keep in sync; the English side
+            // comes from the "YYYY-MM" value.
+            const MONTHS_EN = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December',
+            ]
+            const travelField = form.elements.namedItem('travel') as HTMLSelectElement | null
+            const travelValue = travelField?.value ?? ''
+            const travelIt = travelField?.selectedOptions[0]?.textContent?.trim() ?? ''
+            const travelEn = /^\d{4}-\d{2}$/.test(travelValue)
+                ? `${MONTHS_EN[Number(travelValue.slice(5)) - 1]} ${travelValue.slice(0, 4)}`
+                : 'Flexible dates'
 
             // 1) WhatsApp — synchronous, so the click gesture isn't lost.
             const waLines = [
@@ -148,11 +202,12 @@ const years = [currentYear, currentYear + 1, currentYear + 2, 'Flessibile']
                 '',
                 `Nome: ${name}`,
                 `Email: ${email}`,
-                `Mese del viaggio: ${month}`,
-                `Anno del viaggio: ${year}`,
+                ...(whatsapp ? [`WhatsApp: ${whatsapp}`] : []),
+                `Periodo del viaggio: ${travelIt}`,
                 `Viaggiatori: ${travellers}`,
             ]
             if (note) waLines.push(`Note: ${note}`)
+            waLines.push('', `Pagina: ${pageUrl}`)
             const waUrl = `https://wa.me/${number}?text=${encodeURIComponent(waLines.join('\n'))}`
             window.open(waUrl, '_blank', 'noopener')
 
@@ -166,16 +221,23 @@ const years = [currentYear, currentYear + 1, currentYear + 2, 'Flessibile']
                     keepalive: true,
                     body: JSON.stringify({
                         access_key: w3fKey,
-                        subject: `New safari lead — ${name || 'no name'} (${travellers || '?'} pax · ${monthEn || 'flexible dates'} ${year || ''})`,
-                        from_name: 'Tanzania Safari Landing',
+                        subject: `[${sourceTag}] New safari lead — ${name || 'no name'} (${travellers || '?'} pax · ${travelEn})`,
+                        from_name: sourceTag,
                         replyto: email,
                         botcheck: get('botcheck'),
+                        // Web3Forms renders the fields in the order given, so the
+                        // two source rows land at the top of the email, above the
+                        // traveller's own details.
+                        'Request came from': sourceLabel,
+                        'Traffic source': channel,
                         Name: name,
                         Email: email,
-                        'Travel month': monthEn,
-                        'Travel year': year,
+                        WhatsApp: whatsapp || '—',
+                        'Travel window': travelEn,
                         Travellers: travellers,
                         Notes: note || '—',
+                        'Page URL': pageUrl,
+                        Form: form.id || '—',
                     }),
                 }).catch(() => {
                     // The WhatsApp path already carries this lead; ignore transient

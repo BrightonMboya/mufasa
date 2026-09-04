@@ -49,6 +49,20 @@ export const WEB3FORMS = {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  LEAD SOURCE — how the lead email identifies where the request came from.   */
+/*  Mufasa also takes quote requests by phone, from the main website and from  */
+/*  agents, so every lead this page sends is stamped with the label below —     */
+/*  in the email subject AND as the first row of the email body — so it is      */
+/*  obvious at a glance that it came from the campaign landing page.            */
+/* -------------------------------------------------------------------------- */
+export const LEAD_SOURCE = {
+    /** Short tag prefixed to the email subject, e.g. "[Landing Page IT]". */
+    tag: 'Landing Page IT',
+    /** Human-readable line shown at the top of the email body. */
+    label: 'Italian Tanzania safari landing page (Google Ads campaign)',
+}
+
+/* -------------------------------------------------------------------------- */
 /*  GOOGLE ADS — conversion tracking.                                          */
 /*  The base gtag (AW-17771738706) + Consent Mode v2 live in Layout.astro.     */
 /*  This is the conversion action fired on form submit; value/currency come    */
@@ -104,12 +118,13 @@ export const eur = (n: number) => `€${n.toString().replace(/\B(?=(\d{3})+(?!\d
 
 /* -------------------------------------------------------------------------- */
 /*  TRIPADVISOR — real aggregate pulled from their public page.                */
-/*  Update `rating`/`reviewCount` when they change.                            */
+/*  Update `rating` when it changes. The review count is deliberately not      */
+/*  shown: 35 reads as thin next to operators quoting thousands, so the page   */
+/*  leads with the 5,0 rating and lets the linked profile carry the volume.    */
 /* -------------------------------------------------------------------------- */
 export const TRIPADVISOR = {
     url: 'https://www.tripadvisor.com/Attraction_Review-g297913-d27415878-Reviews-King_Mufasa_Expeditions-Arusha_Arusha_Region.html',
     rating: '5,0',
-    reviewCount: 35,
 }
 
 /* -------------------------------------------------------------------------- */
